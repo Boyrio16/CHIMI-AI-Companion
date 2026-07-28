@@ -13,12 +13,12 @@
 
 //////////////// WIFI //////////////////
 
-const char* ssid = "Chimi";
-const char* password = "12345678";
+const char* ssid = "Wifi";
+const char* password = "pasword";
 
 //////////////// MQTT //////////////////
 
-const char* mqtt_server = "10.51.128.20";
+const char* mqtt_server = "IP ADDRESS";
 const int mqtt_port = 1883;
 const char* mqtt_topic = "chimi/command";
 

@@ -8,7 +8,7 @@ CHIMI is an AI-powered desktop companion built using ESP32. The system combines 
 
 ## Preview
 
-![CHIMI](assets/images/chimi.jpg)
+![CHIMI](assets/chimi.jpg)
 
 ## Features
 
@@ -151,7 +151,7 @@ After receiving the MQTT message, ESP32:
 - Updates RGB ear emotion
 - Deletes the audio after playback
 
-## Features
+## Feature Details
 
 ### AI Conversation
 Generate contextual responses using Google Gemini.
@@ -177,27 +177,29 @@ Download, store, play, and automatically remove generated audio files.
 
 | Front | Left |
 |-------|------|
-| ![](assets/images/robot_front.jpg) | ![](assets/images/robot_left.jpg) |
+| ![](assets/robot_front.jpg) | ![](assets/robot_left.jpg) |
 
 | Right | Back |
 |-------|------|
-| ![](assets/images/robot_right.jpg) | ![](assets/images/robot_back.jpg) |
+| ![](assets/robot_right.jpg) | ![](assets/robot_back.jpg) |
 
 ### LED Matrix
 
-![Animation](assets/images/chimisleep.gif)
+![Animation](assets/chimisleep.gif)
 
 ### Web Interface
 
-(Screenshot)
+![Web](assets/web.png)
 
 ### n8n Workflow
 
-(Screenshot)
+![Workflow](assets/workflow.png)
 
 ### Hardware Assembly
 
-(Photo)
+![Hardware](assets/hardware1.png)
+![Hardware](assets/hardware2.png)
+![Hardware](assets/wiring.png)
 
 ## Acknowledgements
 
@@ -205,3 +207,9 @@ Download, store, play, and automatically remove generated audio files.
 - n8n
 - Edge TTS
 - ESP32 Arduino Framework
+
+## Project Status
+
+Completed
+
+This project was developed as a personal embedded AI robotics portfolio demonstrating the integration of AI services, embedded systems, and IoT communication.
