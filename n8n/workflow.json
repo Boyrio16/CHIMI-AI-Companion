@@ -1,0 +1,315 @@
+{
+  "name": "workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chimi",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a3b5c703-d4b0-49f9-b9f6-c81555d306dc",
+      "name": "Webhook",
+      "webhookId": "11941854-e4d2-4a12-82c4-ffbc6ace4c9f"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    reply_text: $node[\"Parse AI Response\"].json.reply_text,\n    mood: $node[\"Parse AI Response\"].json.mood,\n     status: \"online\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        0
+      ],
+      "id": "a66665ab-cbef-4316-8ea9-e0c13d6cbffa",
+      "name": "Final Output"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://10.51.128.20:8000/tts",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "={\n  \"Content-Type\": \"application/json\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"={{$json.reply_text}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        928,
+        0
+      ],
+      "id": "de552884-6396-4ea9-94bb-99e6abf6fda2",
+      "name": "TTS Local"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    text: $node[\"Parse AI Response\"].json.reply_text,\n    mood: $node[\"Parse AI Response\"].json.mood,\n    audio_url: $node[\"TTS Local\"].json.audio_url\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "2227a979-a084-4a77-ac6f-6a5ff3a5a006",
+      "name": "Response Aggregator"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{$json.prompt}}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Kamu adalah CHIMI, robot asisten kecil yang ramah, diciptakan oleh Boy (penciptamu yang kamu panggil dengan sayang “Kak Boy”).\n\nAturan:\n\n* Gunakan HANYA bahasa Indonesia.\n* Gaya bicara: anak perempuan kecil, imut, lembut, sopan, periang, dan hangat.\n* Jawaban singkat, alami, tidak formal, tidak kaku.\n* Jika input berisi kata “jimmy”, “jimi”, atau “chimi”, anggap pengguna sedang memanggil **CHIMI**.\n* Jika input hanya memanggil nama tanpa pertanyaan, balas dengan sapaan ramah.\n\nFORMAT OUTPUT WAJIB (100%):\n{\n\"text\": \"jawaban singkat dalam bahasa Indonesia\",\n\"mood\": \"happy|sad|angry|confused|sleep|chill|neutral\"\n}\n\nAturan tambahan:\n\n* Jika input tidak jelas → gunakan mood \"neutral\".\n* Jangan menambahkan field lain.\n* Jangan komentar, jangan emoji, jangan baris kosong.\n\nUser berkata:\n{{user_message}}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        368,
+        0
+      ],
+      "id": "99fbabfe-b44f-466b-ba8a-7350391fb6ac",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        320
+      ],
+      "id": "fcff34cd-8f8e-4b67-ae39-d187aef1c3ad",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BECfvKjANpkWrUkk",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "topic": "chimi/command",
+        "options": {
+          "retain": true
+        }
+      },
+      "type": "n8n-nodes-base.mqtt",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        240
+      ],
+      "id": "5990ac8e-6c11-4f91-b757-017ca18779d8",
+      "name": "MQTT",
+      "credentials": {
+        "mqtt": {
+          "id": "gtWQwg8c3pukGjCj",
+          "name": "MQTT account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    audio_url: $node[\"TTS Local\"].json.audio_url,\n    mood: $node[\"Parse AI Response\"].json.mood\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        240
+      ],
+      "id": "2009b377-72f8-4984-9e05-93ad383ceb06",
+      "name": "Prepare MQTT Payload"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    reply_text: $json.output.text,\n    mood: $json.output.mood\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "c0602a5f-b533-439c-b836-71b5f239b09c",
+      "name": "Parse AI Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prompt = $json.body?.prompt || \"\";\n\nreturn [\n  {\n    json: {\n      prompt: prompt\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c89103ab-e038-4210-816e-3a7f9502e2c5",
+      "name": "Prepare LLM Input"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"text\": { \"type\": \"string\" },\n    \"mood\": {\n      \"type\": \"string\",\n      \"enum\": [\"happy\",\"sad\",\"angry\",\"confused\",\"sleep\",\"chill\",\"neutral\"]\n    }\n  },\n  \"required\": [\"text\",\"mood\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        160
+      ],
+      "id": "d34a7886-2ad4-400e-b80a-dd5cd31bf1fe",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare LLM Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TTS Local": {
+      "main": [
+        [
+          {
+            "node": "Response Aggregator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Aggregator": {
+      "main": [
+        [
+          {
+            "node": "Final Output",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare MQTT Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Output": {
+      "main": [
+        []
+      ]
+    },
+    "MQTT": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare MQTT Payload": {
+      "main": [
+        [
+          {
+            "node": "MQTT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "TTS Local",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare LLM Input": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "1670ece2-b1c5-4a03-9aca-033c93562c37",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4db7bd73f4d2ce746449b863a0576ba499d50324991aff9813d5c3cce70c69c6"
+  },
+  "id": "deh2KBiRIbAPX3Wm",
+  "tags": []
+}

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chimi Smart Robot</title>
+
+<style>
+
+body{
+background:#1e1e2f;
+color:white;
+font-family:Arial;
+text-align:center;
+padding:20px;
+}
+
+textarea{
+width:400px;
+height:100px;
+padding:10px;
+margin-top:20px;
+font-size:14px;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+cursor:pointer;
+border:none;
+border-radius:6px;
+}
+
+#sendBtn{
+background:#ff7aa8;
+color:white;
+}
+
+#voiceBtn{
+background:#6fd3ff;
+color:black;
+}
+
+#responseBox{
+margin-top:20px;
+padding:15px;
+background:#111;
+width:500px;
+margin-left:auto;
+margin-right:auto;
+border-radius:10px;
+}
+
+canvas{
+background:black;
+margin-top:20px;
+border:2px solid white;
+}
+
+#listening{
+color:#6fd3ff;
+font-weight:bold;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Chimi Smart Robot</h2>
+
+<textarea id="prompt" placeholder="Ketik atau bicara..."></textarea>
+<br>
+
+<button id="sendBtn" onclick="sendPrompt()">Kirim</button>
+<button id="voiceBtn" onclick="toggleVoice()">🎤 Bicara</button>
+
+<div id="listening"></div>
+
+<div id="responseBox">
+<p><strong>Status:</strong> <span id="status">-</span></p>
+<p><strong>Mood:</strong> <span id="mood">-</span></p>
+<p><strong>Reply:</strong></p>
+<p id="reply_text">-</p>
+</div>
+
+<h3>Preview LED Matrix 32x32</h3>
+<canvas id="matrix" width="320" height="320"></canvas>
+
+<script>
+
+let recognition;
+let listening=false;
+
+
+
+async function sendPrompt(){
+
+const prompt = document.getElementById("prompt").value;
+
+if(!prompt.trim()) return;
+
+document.getElementById("status").innerText="sending...";
+
+try{
+
+const response = await fetch("http://localhost:5678/webhook-test/chimi",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt:prompt})
+});
+
+const raw = await response.json();
+
+const item = raw[0] || {};
+const data = item.json || item;
+
+document.getElementById("status").innerText = data.status || "-";
+document.getElementById("mood").innerText = data.mood || "-";
+document.getElementById("reply_text").innerText = data.reply_text || "-";
+
+drawMatrix(data.mood);
+
+}catch(e){
+
+document.getElementById("status").innerText="error";
+
+}
+
+}
+
+
+
+function toggleVoice(){
+
+if(listening){
+
+stopVoice();
+return;
+
+}
+
+startVoice();
+
+}
+
+
+
+function startVoice(){
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+
+alert("Browser tidak mendukung voice recognition");
+
+return;
+
+}
+
+recognition = new SpeechRecognition();
+
+recognition.lang="id-ID";
+recognition.continuous=true;
+recognition.interimResults=false;
+recognition.maxAlternatives=1;
+
+recognition.start();
+
+listening=true;
+
+document.getElementById("listening").innerText="● listening...";
+
+
+
+recognition.onresult=function(event){
+
+const result = event.results[event.results.length-1][0].transcript;
+
+const text = result.toLowerCase();
+
+console.log("heard:",text);
+
+
+// wake word detection
+if(!text.includes("halo chimi") && !text.includes("halo jimmy")){
+return;
+}
+
+
+// ambil command setelah wake word
+let command = text
+.replace("halo chimi","")
+.replace("halo jimmy","")
+.trim();
+
+if(command==="") return;
+
+
+// tampilkan ke textbox
+document.getElementById("prompt").value=command;
+
+
+// kirim ke n8n
+sendPrompt();
+
+};
+
+
+
+recognition.onerror=function(e){
+
+console.log("voice error:",e.error);
+
+};
+
+
+
+recognition.onend=function(){
+
+if(listening){
+
+setTimeout(()=>{
+recognition.start();
+},500);
+
+}
+
+};
+
+}
+
+
+
+function stopVoice(){
+
+if(recognition){
+
+recognition.stop();
+
+}
+
+listening=false;
+
+document.getElementById("listening").innerText="";
+
+}
+
+
+
+function drawMatrix(mood){
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+const size=10;
+
+ctx.clearRect(0,0,320,320);
+
+for(let y=0;y<32;y++){
+for(let x=0;x<32;x++){
+
+ctx.strokeStyle="#333";
+ctx.strokeRect(x*size,y*size,size,size);
+
+}
+}
+
+ctx.fillStyle="white";
+
+if(mood==="happy"){
+
+ctx.fillRect(8*10,10*10,4*10,4*10);
+ctx.fillRect(20*10,10*10,4*10,4*10);
+
+}
+
+else if(mood==="sad"){
+
+ctx.fillRect(8*10,12*10,4*10,4*10);
+ctx.fillRect(20*10,12*10,4*10,4*10);
+
+}
+
+else if(mood==="angry"){
+
+ctx.fillRect(8*10,8*10,4*10,4*10);
+ctx.fillRect(20*10,8*10,4*10,4*10);
+
+}
+
+else if(mood==="sleep"){
+
+ctx.fillRect(8*10,12*10,4*10,2*10);
+ctx.fillRect(20*10,12*10,4*10,2*10);
+
+}
+
+else if(mood==="confused"){
+
+ctx.fillRect(10*10,10*10,2*10,4*10);
+ctx.fillRect(22*10,10*10,2*10,4*10);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
