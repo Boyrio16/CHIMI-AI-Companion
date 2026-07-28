@@ -7,6 +7,7 @@ CHIMI is an AI-powered desktop companion built using ESP32. The system combines 
 <p align="center">
   <img src="assets/images/chimisleep.gif" width="300">
 </p>
+
 ## Features
 
 - AI conversation
