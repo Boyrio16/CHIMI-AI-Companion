@@ -46,6 +46,7 @@ CHIMI is an AI-powered desktop companion built using ESP32. The system combines 
 - MAX98357A Audio Amplifier
 - Micro SD Card Module
 
+```
 ┌──────────────────────────────────────────────┐
 │                User Layer                    │
 │                                              │
@@ -72,6 +73,7 @@ CHIMI is an AI-powered desktop companion built using ESP32. The system combines 
 │        ├─ Audio Playback                     │
 │        └─ SD Card                            │
 └──────────────────────────────────────────────┘
+```
 
 ## Project Structure
 
@@ -181,7 +183,7 @@ Download, store, play, and automatically remove generated audio files.
 
 | Right | Back |
 |-------|------|
-| ![](assets/robot_right.jpg) | ![](assets/robot_back.jpg) |
+| ![](assets/robot_right.jpg) | ![](assets/robot_behind.jpg) |
 
 ### LED Matrix
 
